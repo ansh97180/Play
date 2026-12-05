@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#09111f" />
+<title>METROVERSE 3.0 — City Life Open World</title>
+<style>
+  :root{--bg:#09111f;--panel:rgba(9,17,31,.92);--line:rgba(255,255,255,.13);--cyan:#58e1e8;--gold:#ffd36b;--muted:#a8b5c9;--white:#f4f7fb}
+  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101b;color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  button,input{font:inherit}button{cursor:pointer;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:linear-gradient(180deg,#1b3448,#102337);color:#f4f8fc;padding:10px 14px;font-weight:800;letter-spacing:.03em;transition:.15s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  #game{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0}
+  #login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 15%,rgba(38,125,144,.26),transparent 45%),linear-gradient(135deg,#07101b,#0d1b2c 55%,#09111f);padding:18px}
+  .login-shell{width:min(980px,100%);border:1px solid var(--line);border-radius:22px;background:rgba(8,17,30,.86);box-shadow:0 30px 100px #0009;overflow:hidden;display:grid;grid-template-columns:1.02fr 1fr}
+  .hero{padding:38px;min-height:480px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,rgba(52,191,202,.15),transparent 48%),radial-gradient(circle at 75% 70%,rgba(240,180,80,.15),transparent 35%)}
+  .brand{font-size:12px;letter-spacing:.35em;color:var(--cyan);font-weight:900}.hero h1{font-size:clamp(38px,6vw,68px);line-height:.9;margin:18px 0 15px;letter-spacing:-.06em}.hero h1 span{color:var(--cyan)}.hero p{color:#b6c4d5;line-height:1.65;max-width:410px}.hero-foot{color:#7f93aa;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+  .login-form{padding:32px;display:flex;flex-direction:column;gap:16px}.login-form h2{margin:0;font-size:23px}.sub{margin:-8px 0 4px;color:var(--muted);font-size:13px;line-height:1.5}.player-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.035)}.player-card h3{font-size:12px;letter-spacing:.16em;margin:0 0 12px}.p1{color:#67e6ed}.p2{color:#ffc66d}.field{display:block;color:#8fa3ba;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px}.player-card input{width:100%;background:#081320;border:1px solid rgba(255,255,255,.14);color:white;border-radius:8px;padding:10px;outline:none}.player-card input:focus{border-color:var(--cyan)}.note{font-size:11px;line-height:1.5;color:#8fa3ba}.enter{background:linear-gradient(100deg,#1b8997,#28657d);border:0;padding:14px}.error{min-height:16px;color:#ff9c91;font-size:12px}
+  #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}.topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.glass{background:rgba(6,14,25,.72);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:12px;box-shadow:0 8px 28px #0004}.brand-chip{padding:10px 13px;font-weight:1000;letter-spacing:.2em;font-size:11px}.brand-chip span{color:var(--cyan)}.hud-actions{display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.hud-actions button{font-size:10px;padding:9px 11px}.stats{position:absolute;left:14px;bottom:16px;padding:13px 15px;min-width:190px}.stat-title{font-size:9px;letter-spacing:.2em;color:#83a2ba;font-weight:900}.speed{font-size:30px;font-weight:1000;letter-spacing:-.05em;margin:2px 0}.speed small{font-size:10px;color:#9bb0c4;letter-spacing:.12em}.substat{font-size:11px;color:#bac7d5}.mission-hud{position:absolute;right:14px;bottom:16px;width:min(285px,38vw);padding:13px 15px}.mission-hud h3{margin:0 0 5px;font-size:12px;letter-spacing:.12em}.mission-hud p{margin:0;color:#bac7d5;font-size:11px;line-height:1.45}.mission-bar{height:4px;background:#24384a;border-radius:4px;margin-top:10px;overflow:hidden}.mission-bar i{display:block;height:100%;width:0;background:var(--cyan)}
+  #toast{position:fixed;z-index:12;top:78px;left:50%;transform:translateX(-50%);padding:10px 16px;background:rgba(4,12,22,.9);border:1px solid rgba(88,225,232,.5);border-radius:999px;color:#e9fbfc;font-size:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}#toast.show{opacity:1}
+  #controls{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:10px;color:#c6d3df;padding:8px 12px;white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+  #minimap{position:absolute;right:14px;top:70px;width:142px;height:142px;border-radius:14px;border:1px solid var(--line);background:rgba(4,12,22,.8);overflow:hidden}.player-tag{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:7px 12px;font-size:10px;letter-spacing:.12em;white-space:nowrap}
+  #panel{display:none;position:fixed;z-index:15;inset:0;background:rgba(2,8,15,.7);backdrop-filter:blur(7px);place-items:center;padding:16px}#panel.open{display:grid}.panel-card{width:min(760px,100%);max-height:min(85vh,800px);overflow:auto;padding:22px;border-radius:18px;background:#0b1928;border:1px solid var(--line);box-shadow:0 25px 90px #0009}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel-head h2{margin:0;font-size:20px}.close{padding:7px 11px}.mission-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mission-card{padding:15px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(49,100,126,.18),rgba(255,255,255,.02))}.mission-card .eyebrow{font-size:9px;letter-spacing:.18em;color:var(--cyan);font-weight:900}.mission-card h3{font-size:15px;margin:8px 0}.mission-card p{font-size:11px;color:#afbdce;min-height:52px;line-height:1.5}.mission-card button{width:100%;font-size:10px}.section-note{color:#96a9bd;font-size:12px;line-height:1.6}.arcade-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.arcade-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#102337}.arcade-card h3{margin:0 0 5px}.arcade-card p{font-size:12px;color:#aebed0;min-height:35px}.board-wrap{display:none}.board-wrap.active{display:block}.ludo-track{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:430px;margin:12px auto}.ludo-cell{aspect-ratio:1;border-radius:8px;background:#1b3044;border:1px solid #ffffff12;display:grid;place-items:center;color:#c5d3df;font-size:10px}.token{width:70%;height:70%;border-radius:50%;box-shadow:inset 0 2px 6px #fff8,0 2px 4px #0008}.red{background:#ff6969}.blue{background:#62c8ff}.board-controls{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}.chess-board{width:min(440px,78vw);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:5px solid #56697a;margin:12px auto}.square{display:grid;place-items:center;font-size:clamp(20px,4vw,38px);cursor:pointer;user-select:none}.light{background:#e6d6b8;color:#17202a}.dark{background:#6f8c84;color:#17202a}.square.selected{outline:4px solid #ffdb66;outline-offset:-4px}.arcade-status{text-align:center;color:#c5d3df;font-size:12px;min-height:20px}
+  #footer-tip{position:absolute;bottom:10px;right:14px;color:#8195a9;font-size:9px;letter-spacing:.1em}
+  #mobileControls{display:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain;position:fixed;z-index:8;inset:auto 12px 14px;justify-content:space-between;align-items:end;pointer-events:none;touch-action:none}.touch-stick,.touch-actions{pointer-events:auto;display:flex;flex-direction:column;gap:7px}.touch-stick>div{display:flex;gap:7px}.touch-stick button,.touch-actions button{width:54px;height:50px;padding:0;border-radius:15px;background:rgba(8,23,38,.78);border:1px solid #9beaf088;backdrop-filter:blur(8px);font-size:16px;touch-action:none;user-select:none}.touch-actions button{width:72px;height:45px;font-size:10px}.touch-stick button:active,.touch-actions button:active{background:#1b8997}
+  @media(max-width:760px){.login-shell{grid-template-columns:1fr}.hero{min-height:220px;padding:24px}.hero-foot{display:none}.login-form{padding:22px}.player-fields{grid-template-columns:1fr 1fr}.mission-list{grid-template-columns:1fr}.mission-card p{min-height:0}.mission-hud{width:210px}.stats{min-width:150px}.speed{font-size:24px}#minimap{width:104px;height:104px;top:64px}.hud-actions button{padding:8px;font-size:9px}.topbar{left:8px;right:8px}.stats{left:8px;bottom:8px}.mission-hud{right:8px;bottom:8px}.brand-chip{padding:8px}.player-tag{top:52px}}
+  @media(max-width:760px){#mobileControls{display:flex}#controls{display:none}.topbar{right:7px;top:7px}.hud-actions{max-width:75vw}.hud-actions button{font-size:8px;padding:7px 8px}.brand-chip{display:none}.mission-hud{bottom:118px;left:50%;right:auto;transform:translateX(-50%);width:min(240px,65vw);padding:9px 11px}.mission-hud p{font-size:10px}.stats{bottom:14px;min-width:120px;padding:9px 11px}#minimap{width:82px;height:82px;top:55px;right:8px}.player-tag{top:58px;font-size:8px}}
+  @media(max-width:480px){.mission-hud{bottom:105px;right:8px;width:170px}.stats{bottom:8px}.player-fields{grid-template-columns:1fr 1fr}.player-card{padding:9px}.login-form{padding:16px}.hero{padding:20px}.hero h1{font-size:40px}}
+#player2Card{display:block}@media(max-width:760px){#player2Card{display:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="login">
+  <div class="login-shell">
+    <div class="hero">
+      <div>
+        <div class="brand">OPEN WORLD / TWO PLAYER</div>
+        <h1>METRO<span>VERSE</span></h1>
+        <p>Ek bada 3D playground: neon city, green forest, roads, cars, coach bus, exploration missions aur local multiplayer mini-games.</p>
+      </div>
+      <div class="hero-foot">Explore freely · Drive together · Build your story</div>
+    </div>
+    <div class="login-form">
+      <h2>Player access</h2>
+      <p class="sub">Desktop par 2 local players; mobile par full-screen touch mode. Demo access password dono fields mein 1234.</p>
+      <div class="player-fields">
+        <div class="player-card">
+          <h3 class="p1">PLAYER 01</h3>
+          <label class="field" for="name1">Name</label><input id="name1" maxlength="14" value="Player One" autocomplete="off" />
+          <label class="field" for="gender1">Character</label><select id="gender1" class="profile-select"><option value="male">Male character</option><option value="female">Female character</option></select>
+          <div class="profile-id" id="profileId1">LOCAL ID: creating…</div>
+          <label class="field" for="pass1">Password</label><input id="pass1" type="password" maxlength="12" placeholder="Enter password" />
+        </div>
+        <div class="player-card" id="player2Card">
+          <h3 class="p2">PLAYER 02</h3>
+          <label class="field" for="name2">Name</label><input id="name2" maxlength="14" value="Player Two" autocomplete="off" />
+          <label class="field" for="gender2">Character</label><select id="gender2" class="profile-select"><option value="female">Female character</option><option value="male">Male character</option></select>
+          <div class="profile-id" id="profileId2">LOCAL ID: creating…</div>
+          <label class="field" for="pass2">Password</label><input id="pass2" type="password" maxlength="12" placeholder="Enter password" />
+        </div>
+      </div>
+      <div class="online-entry"><label class="field" for="roomCode">ONLINE ROOM CODE</label><input id="roomCode" maxlength="16" value="METRO-01" autocomplete="off"/><div class="online-status" id="loginOnlineStatus">OFFLINE / LOCAL MODE</div><p class="note">Online rooms work after a separate Metroverse server is deployed and configured. Without it, local play still works.</p></div>
+      <p class="note">Demo password: <b>1234</b>. IDs and game progress save in this browser. The demo PIN is not secure account authentication.</p>
+      <div class="error" id="loginError"></div>
+      <button class="enter" id="startBtn">ENTER METROVERSE ↗</button>
+      <p class="note">iPhone, iPad aur Android browser par touch controls ke saath. Desktop par 2-player split-screen. Internet is needed to load the 3D engine. Phone-to-phone online play ke liye included Node server ko separately deploy karo.</p>
+    </div>
+  </div>
+</div>
+<div id="hud">
+  <div class="topbar">
+    <div class="glass brand-chip">METRO<span>VERSE</span> <small style="color:#8aa0b7;font-size:8px"> / CITY SIM</small></div>
+    <div class="hud-actions">
+      <button id="missionsBtn">MISSIONS</button><button id="arcadeBtn">ARCADE</button><button id="mapBtn">MAP</button><button id="graphicsBtn">GRAPHICS: HIGH</button><button id="viewBtn">VIEW: FIRST</button><button id="exitBtn">MENU</button>
+    </div>
+  </div>
+  <div class="glass player-tag" id="playerNames">P1 · P2 / LOCAL CO-OP</div>
+  <div class="glass" id="onlineBadge">LOCAL SESSION</div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div class="glass stats"><div class="stat-title" id="driverLabel">PLAYER 01</div><div class="speed" id="speedValue">0 <small>KM/H</small></div><div class="substat" id="vehicleLabel">On foot · Metro District</div></div>
+  <div class="glass mission-hud"><h3 id="missionTitle">FREE ROAM</h3><p id="missionText">Explore the city. Walk to a vehicle and press E to enter.</p><div class="mission-bar"><i id="missionProgress"></i></div></div>
+  <div class="glass" id="controls">P1: WASD · E enter/exit · V camera · Q mission &nbsp; | &nbsp; P2: Arrows · ENTER enter/exit · Right Shift camera</div>
+  <div id="footer-tip">FICTIONAL GAME WORLD · NO REAL-WORLD ACTIONS</div>
+</div>
+<div id="mobileControls" aria-label="Touch game controls">
+  <div class="touch-stick"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div>
+  <div class="touch-actions"><button data-key="e">ENTER</button><button id="touchView">CAMERA</button><button id="touchMission">MISSION</button></div>
+</div>
+<div id="toast"></div>
+<div id="panel">
+  <div class="panel-card">
+    <div class="panel-head"><h2 id="panelTitle">MISSIONS</h2><button class="close" id="closePanel">CLOSE ✕</button></div>
+    <div id="missionsContent">
+      <div class="mission-list">
+        <div class="mission-card"><div class="eyebrow">01 / CITY</div><h3>Courier Dash</h3><p>Deliver a package across downtown before the timer runs out. Drive carefully and follow the glowing marker.</p><button data-mission="courier">START MISSION</button></div>
+        <div class="mission-card"><div class="eyebrow">02 / TRANSIT</div><h3>Coach Bus Loop</h3><p>Take the coach bus to three stops. The bus has a cabin, driver seat and passenger seating.</p><button data-mission="bus">START MISSION</button></div>
+        <div class="mission-card"><div class="eyebrow">03 / WILDLANDS</div><h3>Forest Explorer</h3><p>Visit scenic checkpoints through the pine forest and lakeside trails.</p><button data-mission="explore">START MISSION</button></div>
+      </div>
+      <p class="section-note">Missions are driving, sightseeing and delivery challenges. You can cancel any mission by opening this panel and choosing Free Roam.</p>
+    </div>
+    <div id="arcadeContent" style="display:none">
+      <div class="arcade-grid">
+        <div class="arcade-card"><h3>🎲 Metro Ludo</h3><p>Local two-player dice race. First token to the finish wins.</p><button id="openLudo">PLAY LUDO</button></div>
+        <div class="arcade-card"><h3>♟ Chess Table</h3><p>Two-player chess board with legal move validation.</p><button id="openChess">PLAY CHESS</button></div>
+      </div>
+      <div id="ludoWrap" class="board-wrap"><hr style="border-color:#ffffff20;margin:18px 0"><h3 style="text-align:center">METRO LUDO</h3><div class="arcade-status" id="ludoStatus">Red turn · Roll the dice</div><div class="ludo-track" id="ludoTrack"></div><div class="board-controls"><button id="rollDice">ROLL DICE</button><b id="diceValue">🎲 —</b><button id="resetLudo">RESET</button></div></div>
+      <div id="chessWrap" class="board-wrap"><hr style="border-color:#ffffff20;margin:18px 0"><h3 style="text-align:center">CHESS TABLE</h3><div class="arcade-status" id="chessStatus">White to move</div><div class="chess-board" id="chessBoard"></div><div class="board-controls"><button id="resetChess">NEW GAME</button></div><p class="section-note" style="text-align:center">Tap a piece, then tap its destination square.</p></div>
+    </div>
+    <div id="mapContent" style="display:none"><p class="section-note">METRO DISTRICT — central high-rise blocks · PINEWILD FOREST — tall pines and trails · MIRROR LAKE — lakeside road · SUNSET PARK — open green space. The mini-map in the top-right shows both players and the vehicle markers.</p><div class="arcade-grid"><div class="arcade-card"><h3>METRO DISTRICT</h3><p>Downtown towers, parking lots, plaza and wide boulevards.</p></div><div class="arcade-card"><h3>PINEWILD FOREST</h3><p>Dense pines, winding roads and exploration checkpoints.</p></div><div class="arcade-card"><h3>MIRROR LAKE</h3><p>Quiet water, lakeside road and scenic viewpoints.</p></div><div class="arcade-card"><h3>SUNSET PARK</h3><p>Open lawn, trees and a place to meet up.</p></div></div></div>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js" crossorigin="anonymous"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script type="module">
+import * as THREE_MODULE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
+window.THREE = THREE_MODULE;
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const toastEl = $('toast'); let toastTimer;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2100)}
+if(!window.THREE){$('loginError').textContent='3D engine load nahi hua. Internet connection check karke page refresh karo.';$('startBtn').disabled=true;return;}
+const THREE = window.THREE;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9bc5d0); scene.fog = new THREE.Fog(0x9bc5d0,120,560);
+const renderer = new THREE.WebGLRenderer({canvas:$('game'),antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace;
+const hemi = new THREE.HemisphereLight(0xe5f7ff,0x39533f,1.15);scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0cf,1.25);sun.position.set(-110,180,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-340;sun.shadow.camera.right=340;sun.shadow.camera.top=340;sun.shadow.camera.bottom=-340;scene.add(sun);
+const mat=(color,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const M={grass:mat(0x527b57),road:mat(0x303b46),line:mat(0xd9d3b4),side:mat(0x9b9e95),water:mat(0x397e93,.32,.15),park:mat(0x63915a),trunk:mat(0x594535),leaf:mat(0x2e6949),leaf2:mat(0x457f53),glass:new THREE.MeshStandardMaterial({color:0x76b8c9,roughness:.2,metalness:.15,transparent:true,opacity:.48}),white:mat(0xe7edf1),dark:mat(0x1a2732),gold:mat(0xe2ad55),red:mat(0xc85250),blue:mat(0x418ab4)};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),M.grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(parent,x,y,z,w,h,d,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
+function cyl(parent,x,y,z,r1,r2,h,material,segments=10){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+// Roads and sidewalks: a connected city grid.
+for(let v=-300;v<=300;v+=100){box(scene,0,.025,v,650,.05,14,M.road,false);box(scene,v,.026,0,14,.05,650,M.road,false);box(scene,0,.06,v,650,.035,.22,M.line,false);box(scene,v,.06,0,.22,.035,650,M.line,false);}
+// Extra boulevard leading from town into the forest.
+box(scene,135,.03,0,15,.06,650,M.road,false);box(scene,135,.07,0,.18,.035,650,M.line,false);
+// City buildings in blocks, kept away from roads.
+let seed=92731;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+const buildingMats=[0x647c8b,0x7c8790,0x9a8e7c,0x4b6675,0xb4a68b,0x6f8181].map(c=>mat(c));
+const solidBounds=[];
+for(let gx=-250;gx<=250;gx+=100){for(let gz=-250;gz<=250;gz+=100){if(gx>140&&gz>-170)continue;for(let k=0;k<3;k++){let x=gx+(rand()-.5)*62,z=gz+(rand()-.5)*62,w=16+rand()*23,d=16+rand()*22,h=14+rand()*70;let b=box(scene,x,h/2,z,w,h,d,buildingMats[Math.floor(rand()*buildingMats.length)]);solidBounds.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,kind:'building'});if(h>35){for(let yy=8;yy<h-4;yy+=8){box(scene,x,yy,z-d/2-.035,w*.78,.65,.08,mat(0x8ac2cc,.3,.15),false);box(scene,x+w/2+.035,yy,z,.08,.65,d*.78,mat(0x8ac2cc,.3,.15),false);}}}}}
+// Small plaza and park.
+box(scene,-50,.07,-55,68,.12,62,M.side,false);box(scene,-50,.15,-55,42,.12,36,M.park,false);
+for(let i=0;i<12;i++){let a=rand()*Math.PI*2,r=7+rand()*16,x=-50+Math.cos(a)*r,z=-55+Math.sin(a)*r;cyl(scene,x,2.3,z,.55,.8,4,M.trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3+rand()*1.8,1),rand()>.5?M.leaf:M.leaf2);crown.position.set(x,5.4,z);crown.castShadow=true;scene.add(crown);}
+// Mirror Lake.
+const lake=new THREE.Mesh(new THREE.CircleGeometry(53,48),M.water);lake.rotation.x=-Math.PI/2;lake.position.set(-235,.12,-215);scene.add(lake);
+// Forest trees: instanced meshes keep the grove dense while reducing draw calls.
+const forestCount=235, forestDummy=new THREE.Object3D();
+const forestTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.45,.8,1,7),M.trunk,forestCount);
+const forestCanopyA=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),M.leaf,forestCount);
+const forestCanopyB=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),M.leaf2,forestCount);
+let canopyA=0,canopyB=0;
+for(let i=0;i<forestCount;i++){let x=175+rand()*155,z=-280+rand()*560;if(Math.abs(x-135)<20)x+=24;let h=8+rand()*9,r=3.2+rand()*1.8;forestDummy.position.set(x,h*.35,z);forestDummy.scale.set(1,h*.7,1);forestDummy.updateMatrix();forestTrunks.setMatrixAt(i,forestDummy.matrix);forestDummy.position.set(x,h*.78,z);forestDummy.scale.set(r,h*.68,r);forestDummy.updateMatrix();if(rand()>.35)forestCanopyA.setMatrixAt(canopyA++,forestDummy.matrix);else forestCanopyB.setMatrixAt(canopyB++,forestDummy.matrix);}
+forestTrunks.instanceMatrix.needsUpdate=true;forestCanopyA.count=canopyA;forestCanopyB.count=canopyB;forestCanopyA.instanceMatrix.needsUpdate=true;forestCanopyB.instanceMatrix.needsUpdate=true;forestTrunks.castShadow=forestCanopyA.castShadow=forestCanopyB.castShadow=true;scene.add(forestTrunks,forestCanopyA,forestCanopyB);
+// Decorative road lamps.
+const lampMat=mat(0x293b46,.55,.3);for(let z=-280;z<=280;z+=45){for(let x of [-10,10,125,145]){cyl(scene,x,3.6,z,.12,.16,7.2,lampMat,8);box(scene,x+.8,7.1,z,.95,.12,.15,M.gold,false);}}
+// Character models.
+function makePerson(color,gender='male'){const g=new THREE.Group();const shirt=mat(color),skin=mat(0xe7b996),pants=mat(0x253b54),hair=mat(gender==='female'?0x38251f:0x172a3b);cyl(g,0,1.05,0,.38,.42,.9,shirt,10);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),skin);head.position.y=1.72;head.castShadow=true;g.add(head);cyl(g,-.16,.45,0,.13,.16,.8,pants,8);cyl(g,.16,.45,0,.13,.16,.8,pants,8);if(gender==='female'){const backHair=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),hair);backHair.scale.set(1.02,1.05,.9);backHair.position.set(0,1.72,.12);g.add(backHair);const fringe=new THREE.Mesh(new THREE.SphereGeometry(.29,12,8,0,Math.PI*2,0,Math.PI/2),hair);fringe.position.y=1.9;g.add(fringe);}else{const cap=new THREE.Mesh(new THREE.SphereGeometry(.29,12,8,0,Math.PI*2,0,Math.PI/2),hair);cap.position.y=1.88;g.add(cap);}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);return g;}
+// Vehicle constructor: stylized but detailed cabin, seats, dashboard, wheels.
+function makeVehicle(type,x,z,color){let isBus=type==='bus',g=new THREE.Group();let length=isBus?11:5.2,width=isBus?2.65:2.15,height=isBus?3.25:2.45;const paint=mat(color,.42,.25),tire=mat(0x111820),rim=mat(0x8fa1aa,.32,.65);
+ box(g,0,.72,0,width,1.05,length,paint);box(g,0,1.68,isBus?-.2:.15,width*.92,isBus?2.0:1.35,length*.62,M.glass,false);box(g,0,1.05,-length*.48,width*.88,.42,.22,mat(0xe7e9e4),false);box(g,0,.93,length*.48,width*.88,.28,.2,mat(0xd94e4b),false);
+ // Hood and bumpers
+ box(g,0,1.12,-length*.36,width*.88,.32,length*.22,paint);box(g,0,.3,-length*.51,width*1.02,.22,.2,M.dark);box(g,0,.3,length*.51,width*1.02,.22,M.dark);
+ // Wheels
+ const wheelZ=isBus?[-3.55,3.55]:[-1.55,1.55];for(let zz of wheelZ){for(let xx of [-width*.52,width*.52]){let w=new THREE.Mesh(new THREE.CylinderGeometry(isBus?.52:.43,isBus?.52:.43,.28,14),tire);w.rotation.z=Math.PI/2;w.position.set(xx,.48,zz);w.castShadow=true;g.add(w);let r=new THREE.Mesh(new THREE.CylinderGeometry(isBus?.26:.23,isBus?.26:.23,.3,12),rim);r.rotation.z=Math.PI/2;r.position.set(xx*1.01,.48,zz);g.add(r);}}
+ // Cabin furniture: dashboard, wheel, driver seat and bus passenger seats.
+ box(g,-.58,1.12,-length*.29,.72,.22,.65,M.dark,false);let steering=new THREE.Mesh(new THREE.TorusGeometry(.27,.045,7,18),M.dark);steering.position.set(-.54,1.48,-length*.32);steering.rotation.y=.18;g.add(steering);box(g,-.58,.88,-length*.19,.72,.55,.65,mat(0x293b4c),false);
+ if(isBus){for(let row=0;row<4;row++){for(let side of [-.68,.68]){box(g,side,1.05,-1.4+row*1.45,.62,.82,.7,mat(0x527b91),false);box(g,side,1.52,-1.68+row*1.45,.62,.9,.18,mat(0x527b91),false);}}}
+ else{box(g,.55,.93,-.02,.6,.65,.65,mat(0x39495a),false);}
+ // Mirrors and headlights
+ for(let s of [-1,1]){box(g,s*(width*.58),1.62,-length*.22,.18,.13,.38,M.dark,false);box(g,s*(width*.34),.94,-length*.51,.32,.22,.06,mat(0xf5edca,.35),false);}
+ g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(g);return {group:g,type,length,width,maxSpeed:isBus?17:27,speed:0,occupied:null,rot:0};}
+const vehicles=[];vehicles.push(makeVehicle('car',-35,8,0xc94e4e),makeVehicle('car',-78,34,0x3a8bae),makeVehicle('car',65,-28,0xd2a34d),makeVehicle('car',-125,92,0x6c7d9a),makeVehicle('car',15,122,0x6a9a70),makeVehicle('bus',92,45,0xe2bd62),makeVehicle('bus',-155,-65,0x4c9aa0));
+// World labels / landmark markers.
+function label(text,x,z,color=0xffffff){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='rgba(5,15,25,.75)';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#65d8df';ctx.lineWidth=4;ctx.strokeRect(2,2,508,92);ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.fillText(text,256,61);const tex=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(35,6.5),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.position.set(x,16,z);m.rotation.x=-.25;scene.add(m);}
+label('METRO DISTRICT',-40,-125);label('PINEWILD FOREST',255,-100);label('MIRROR LAKE',-235,-150);label('SUNSET PARK',-50,-25);
+// Mission targets are visible glowing rings.
+const marker=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.35,10,40),new THREE.MeshBasicMaterial({color:0x55f1dc}));ring.rotation.x=Math.PI/2;marker.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.2,.8,12,12,1,true),new THREE.MeshBasicMaterial({color:0x55f1dc,transparent:true,opacity:.18,side:THREE.DoubleSide}));beam.position.y=6;marker.add(beam);marker.visible=false;scene.add(marker);
+const camera1=new THREE.PerspectiveCamera(70,1,.1,1000),camera2=new THREE.PerspectiveCamera(70,1,.1,1000);
+const players=[];let started=false;
+function makePlayer(name,id,color,keys,gender='male'){const p={id,name,color,gender,keys,group:makePerson(color,gender),vehicle:null,yaw:Math.PI,third:false,speed:0,score:0,checkpoint:0};p.group.position.set(id===1?-8:8,0,12);p.group.traverse(o=>{if(o.isObject3D)o.layers.set(id);});p.camera=id===1?camera1:camera2;if(id===1)p.camera.layers.enable(2);else p.camera.layers.enable(1);players.push(p);return p;}
+// Input and interaction.
+const held={};window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();held[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!started)return;for(const p of players){if(e.repeat)continue;if(k===p.keys.enter){toggleVehicle(p);}if(k===p.keys.view){p.third=!p.third;toast(p.name+': '+(p.third?'third-person':'first-person'));}if(k===p.keys.mission&&p.id===1){openPanel('missions');}}});window.addEventListener('keyup',e=>{held[e.key.toLowerCase()]=false;});
+// Mobile touch controls: press-and-hold maps directly to Player 1 movement keys.
+// Touch actions are wired by the Metroverse city-systems layer below.
+
+function nearestVehicle(p){let best=null,dist=8;for(const v of vehicles){if(v.occupied&&v.occupied!==p)continue;let d=v.group.position.distanceTo(p.group.position);if(d<dist){dist=d;best=v;}}return best;}
+function toggleVehicle(p){if(p.vehicle){let v=p.vehicle;v.occupied=null;p.vehicle=null;p.group.visible=true;const dir=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),v.group.rotation.y);p.group.position.copy(v.group.position).add(dir.multiplyScalar(v.width*.8+1));p.yaw=v.group.rotation.y;toast(p.name+' exited '+(v.type==='bus'?'the bus':'the car'));}else{let v=nearestVehicle(p);if(!v){toast('Vehicle ke paas jao, phir interact key dabao.');return;}v.occupied=p;p.vehicle=v;p.group.visible=false;toast(p.name+' is seated in '+(v.type==='bus'?'coach bus':'car'));}}
+function down(k){return !!held[k];}
+function updatePlayer(p,dt){const v=p.vehicle;const actor=v?v.group:p.group;const startPos=actor.position.clone();const k=p.keys;let forward=down(k.forward),back=down(k.back),left=down(k.left),right=down(k.right);
+ if(v){let accel=forward?1:back?-.75:0;v.speed+=accel*dt*(v.type==='bus'?13:20);v.speed*=Math.pow(.984,dt*60);v.speed=THREE.MathUtils.clamp(v.speed,-v.maxSpeed*.42,v.maxSpeed);let steer=(left?1:0)-(right?1:0);if(Math.abs(v.speed)>.4)v.group.rotation.y+=steer*dt*(v.speed>0?1:-1)*.95*Math.min(1,Math.abs(v.speed)/7);const dir=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),v.group.rotation.y);v.group.position.addScaledVector(dir,v.speed*dt);p.yaw=v.group.rotation.y;p.speed=v.speed;
+ }else{let move=0;if(forward)move+=1;if(back)move-=1;let turn=(left?1:0)-(right?1:0);p.yaw+=turn*dt*2.4;let dir=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),p.yaw);p.group.position.addScaledVector(dir,move*dt*10);p.speed=move*10;p.group.rotation.y=p.yaw;}
+ if(!p.inside){const radius=v?(v.type==='bus'?4.9:v.type==='bike'?1.25:2.5):.48;const hit=solidBounds.some(b=>{const inBox=actor.position.x>b.minX-radius&&actor.position.x<b.maxX+radius&&actor.position.z>b.minZ-radius&&actor.position.z<b.maxZ+radius;if(!inBox)return false;if(b.kind==='poi'&&Math.abs(actor.position.x-b.doorX)<2.15&&actor.position.z>b.maxZ-2.2)return false;return true;});if(hit){actor.position.copy(startPos);if(v)v.speed*=-.12;}}
+ if(p.inside){p.group.position.x=THREE.MathUtils.clamp(p.group.position.x,686,714);p.group.position.z=THREE.MathUtils.clamp(p.group.position.z,-12,12);}else{actor.position.x=THREE.MathUtils.clamp(actor.position.x,-320,320);actor.position.z=THREE.MathUtils.clamp(actor.position.z,-320,320);}
+}
+function updateCamera(p,dt){const cam=p.camera;const ownLayer=p.id;if(p.third)cam.layers.enable(ownLayer);else cam.layers.disable(ownLayer);if(p.vehicle){const g=p.vehicle.group;if(p.third){let offset=new THREE.Vector3(0,4.2, p.vehicle.type==='bus'?13:9).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);cam.position.copy(g.position).add(offset);cam.lookAt(g.position.x,g.position.y+1,g.position.z);}else{let seat=new THREE.Vector3(-.57,1.62,-p.vehicle.length*.2).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);cam.position.copy(g.position).add(seat);let look=new THREE.Vector3(0,1.55,-15).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);cam.lookAt(g.position.clone().add(look));}}
+ else if(p.third){let off=new THREE.Vector3(0,3.6,7).applyAxisAngle(new THREE.Vector3(0,1,0),p.yaw);cam.position.copy(p.group.position).add(off);cam.lookAt(p.group.position.x,p.group.position.y+1.2,p.group.position.z);}else{cam.position.set(p.group.position.x,p.group.position.y+1.65,p.group.position.z);let look=new THREE.Vector3(0,1.6,-20).applyAxisAngle(new THREE.Vector3(0,1,0),p.yaw);cam.lookAt(cam.position.clone().add(look));}}
+// Missions.
+const missionDefs={courier:{title:'COURIER DASH',targets:[new THREE.Vector3(120,0,90)],text:'Reach the downtown delivery marker.',reward:500},bus:{title:'COACH BUS LOOP',targets:[new THREE.Vector3(20,0,-100),new THREE.Vector3(-110,0,135),new THREE.Vector3(95,0,210)],text:'Drive the coach to the next stop.',reward:800},explore:{title:'FOREST EXPLORER',targets:[new THREE.Vector3(235,0,-180),new THREE.Vector3(280,0,85),new THREE.Vector3(205,0,235)],text:'Find the scenic checkpoint.',reward:650}};
+let mission=null,missionStep=0,missionStart=0;
+function startMission(type){mission=missionDefs[type];missionStep=0;missionStart=performance.now();marker.position.copy(mission.targets[0]);marker.visible=true;$('missionTitle').textContent=mission.title;$('missionText').textContent=mission.text+' 0/'+mission.targets.length; $('missionProgress').style.width='0%';closePanel();toast('Mission started: '+mission.title);}
+function freeRoam(){mission=null;marker.visible=false;$('missionTitle').textContent='FREE ROAM';$('missionText').textContent='Explore the city. Walk to a vehicle and press E to enter.';$('missionProgress').style.width='0%';closePanel();}
+function checkMission(){if(!mission)return;if(mission.title==='COACH BUS LOOP'&&!players.some(p=>p.vehicle&&p.vehicle.type==='bus'))return;let target=mission.targets[missionStep];let closest=players.reduce((d,p)=>Math.min(d,(p.vehicle?p.vehicle.group.position:p.group.position).distanceTo(target)),999);if(closest<11){missionStep++;if(missionStep>=mission.targets.length){const reward=mission.reward;players[0].score+=reward;mission=null;marker.visible=false;$('missionTitle').textContent='MISSION COMPLETE';$('missionText').textContent='Route completed. +'+reward+' credits added to Player 01.';$('missionProgress').style.width='100%';toast('Mission complete! +'+reward+' credits');}else{marker.position.copy(mission.targets[missionStep]);$('missionText').textContent=mission.text+' '+missionStep+'/'+mission.targets.length;$('missionProgress').style.width=(missionStep/mission.targets.length*100)+'%';toast('Checkpoint reached · next stop marked');}}}
+// Login / start.
+// Start button handler is installed by the Metroverse extension below.
+
+// Panels.
+function openPanel(which){$('panel').classList.add('open');$('missionsContent').style.display=which==='missions'?'block':'none';$('arcadeContent').style.display=which==='arcade'?'block':'none';$('mapContent').style.display=which==='map'?'block':'none';$('panelTitle').textContent=which==='missions'?'MISSIONS':which==='arcade'?'ARCADE':'WORLD MAP';}
+function closePanel(){$('panel').classList.remove('open');}
+let quality=2;const qualityNames=['LOW','MEDIUM','HIGH'];$('graphicsBtn').onclick=()=>{quality=(quality+1)%3;const dpr=[.8,1.1,1.5][quality];renderer.setPixelRatio(Math.min(devicePixelRatio,dpr));renderer.shadowMap.enabled=quality>0;sun.castShadow=quality===2;sun.shadow.mapSize.set(quality===2?2048:1024,quality===2?2048:1024);renderer.setSize(innerWidth,innerHeight,false);$('graphicsBtn').textContent='GRAPHICS: '+qualityNames[quality];toast('Graphics set to '+qualityNames[quality]);};
+$('closePanel').onclick=closePanel;$('missionsBtn').onclick=()=>openPanel('missions');$('arcadeBtn').onclick=()=>openPanel('arcade');$('mapBtn').onclick=()=>openPanel('map');$('viewBtn').onclick=()=>{players.forEach(p=>p.third=!p.third);$('viewBtn').textContent=players[0].third?'VIEW: THIRD':'VIEW: FIRST';toast('Camera mode toggled for both players');};$('exitBtn').onclick=()=>{if(onlineSocket){onlineSocket.disconnect();onlineSocket=null;}for(const peer of onlinePeers.values()){scene.remove(peer.group);if(peer.vehicle)scene.remove(peer.vehicle.group);}onlinePeers.clear();setOnlineBadge('LOCAL SESSION');started=false;$('hud').style.display='none';$('login').style.display='grid';players.splice(0).forEach(p=>scene.remove(p.group));mission=null;marker.visible=false;vehicles.forEach(v=>{v.occupied=null;v.speed=0;});};
+document.querySelectorAll('[data-mission]').forEach(b=>b.addEventListener('click',()=>startMission(b.dataset.mission)));
+// Mini-game: local Ludo race.
+let ludo={turn:0,pos:[0,0],roll:null,done:false};const ludoPath=[];for(let r=0;r<7;r++)for(let c=0;c<7;c++){if((r===0||r===6||c===0||c===6)&&!(r===0&&c===0)&&!(r===0&&c===6)&&!(r===6&&c===0)&&!(r===6&&c===6))ludoPath.push([r,c]);} // 24-square loop
+function drawLudo(){const el=$('ludoTrack');el.innerHTML='';const cells=Array.from({length:49},()=>null);ludoPath.forEach(([r,c],i)=>cells[r*7+c]=i);cells.forEach((ix,i)=>{let d=document.createElement('div');d.className='ludo-cell';if(ix!==null){d.textContent=ix+1;if(ludo.pos[0]===ix+1){let t=document.createElement('i');t.className='token red';d.appendChild(t);}if(ludo.pos[1]===ix+1){let t=document.createElement('i');t.className='token blue';d.appendChild(t);}if(ludo.pos[0]===ix+1&&ludo.pos[1]===ix+1)d.style.borderColor='#fff';}else d.style.opacity='.22';el.appendChild(d);});$('ludoStatus').textContent=ludo.done?(ludo.turn===0?'Red wins!':'Blue wins!'):(ludo.turn===0?'Red / '+players[0]?.name:'Blue / '+players[1]?.name)+' turn';}
+$('openLudo').onclick=()=>{$('ludoWrap').classList.add('active');$('chessWrap').classList.remove('active');drawLudo();};$('rollDice').onclick=()=>{if(ludo.done)return;ludo.roll=1+Math.floor(Math.random()*6);$('diceValue').textContent='🎲 '+ludo.roll;ludo.pos[ludo.turn]=Math.min(24,ludo.pos[ludo.turn]+ludo.roll);if(ludo.pos[ludo.turn]>=24){ludo.done=true;}else ludo.turn=1-ludo.turn;drawLudo();};$('resetLudo').onclick=()=>{ludo={turn:0,pos:[0,0],roll:null,done:false};$('diceValue').textContent='🎲 —';drawLudo();};
+// Mini-game: chess using chess.js rules.
+let chess=null,selectedSquare=null;const symbols={'wp':'♙','wn':'♘','wb':'♗','wr':'♖','wq':'♕','wk':'♔','bp':'♟','bn':'♞','bb':'♝','br':'♜','bq':'♛','bk':'♚'};
+function initChess(){if(!window.Chess){$('chessStatus').textContent='Chess rules engine CDN unavailable. Check internet.';return;}chess=new Chess();selectedSquare=null;drawChess();}
+function drawChess(){if(!chess)return;const board=$('chessBoard');board.innerHTML='';const b=chess.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){let sq=document.createElement('div');sq.className='square '+((r+c)%2?'dark':'light');let file='abcdefgh'[c],rank=8-r,name=file+rank,piece=b[r][c];if(piece)sq.textContent=symbols[piece.color+piece.type];if(selectedSquare===name)sq.classList.add('selected');sq.addEventListener('click',()=>clickChess(name));board.appendChild(sq);}let status=chess.isCheckmate()?'Checkmate — '+(chess.turn()==='w'?'Black':'White')+' wins':chess.isDraw()?'Draw':(chess.turn()==='w'?'White':'Black')+' to move'+(chess.isCheck()?' · Check':'');$('chessStatus').textContent=status;}
+function clickChess(square){if(!chess||chess.game_over())return;const piece=chess.get(square);if(selectedSquare){let move=chess.move({from:selectedSquare,to:square,promotion:'q'});if(move){selectedSquare=null;drawChess();return;}if(piece&&piece.color===chess.turn()){selectedSquare=square;drawChess();return;}selectedSquare=null;drawChess();return;}if(piece&&piece.color===chess.turn()){selectedSquare=square;drawChess();}}
+$('openChess').onclick=()=>{$('chessWrap').classList.add('active');$('ludoWrap').classList.remove('active');initChess();};$('resetChess').onclick=initChess;
+// Minimap.
+const mm=$('minimap'),mc=mm.getContext('2d');function drawMap(){if(!started)return;let w=mm.width,h=mm.height;mc.clearRect(0,0,w,h);mc.fillStyle='#142536';mc.fillRect(0,0,w,h);mc.strokeStyle='#627b87';mc.lineWidth=5;for(let v=-300;v<=300;v+=100){let px=(v+350)/700*w,py=(v+350)/700*h;mc.beginPath();mc.moveTo(px,0);mc.lineTo(px,h);mc.stroke();mc.beginPath();mc.moveTo(0,py);mc.lineTo(w,py);mc.stroke();}mc.fillStyle='#2d7181';mc.beginPath();mc.arc((-235+350)/700*w,(-215+350)/700*h,53/700*w,0,Math.PI*2);mc.fill();mc.fillStyle='#315f47';mc.fillRect((170+350)/700*w,0,150/700*w,h);vehicles.forEach(v=>{let x=(v.group.position.x+350)/700*w,y=(v.group.position.z+350)/700*h;mc.fillStyle=v.type==='bus'?'#ffcf62':'#f2eee0';mc.fillRect(x-2,y-2,4,4);});players.forEach((p,i)=>{let pos=p.vehicle?p.vehicle.group.position:p.group.position,x=(pos.x+350)/700*w,y=(pos.z+350)/700*h;mc.fillStyle=i===0?'#58e1e8':'#ffc66d';mc.beginPath();mc.arc(x,y,5,0,Math.PI*2);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=1;mc.stroke();});if(mission){let t=mission.targets[missionStep];mc.fillStyle='#7fffe9';mc.beginPath();mc.arc((t.x+350)/700*w,(t.z+350)/700*h,4,0,Math.PI*2);mc.fill();}}
+function updateHud(){if(!started)return;const p=players[0],v=p.vehicle,kmh=Math.round(Math.abs(v?v.speed:p.speed)*3.6);$('speedValue').innerHTML=kmh+' <small>KM/H</small>';$('driverLabel').textContent=p.name.toUpperCase();$('vehicleLabel').textContent=v?(v.type==='bus'?'Coach bus · Driver seat':'Car · Driver seat'):'On foot · '+(p.group.position.x>150?'Pinewild Forest':'Metro District');$('viewBtn').textContent='VIEW: '+(p.third?'THIRD':'FIRST');drawMap();}
+function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera1.aspect=(w<=760?w:w/2)/h;camera2.aspect=(w/2)/h;camera1.updateProjectionMatrix();camera2.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min(.04,(now-last)/1000);last=now;if(started){players.forEach(p=>{updatePlayer(p,dt);updateCamera(p,dt);});updateEnvironment(dt,now);updateNpcAI(now);updateJob();updateContextHint();checkMission();updateHud();const w=window.innerWidth,h=window.innerHeight;if(w<=760){renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);camera1.aspect=w/h;camera1.updateProjectionMatrix();renderer.render(scene,camera1);}else{renderer.setScissorTest(true);renderer.setViewport(0,0,Math.floor(w/2),h);renderer.setScissor(0,0,Math.floor(w/2),h);renderer.render(scene,camera1);renderer.setViewport(Math.floor(w/2),0,Math.ceil(w/2),h);renderer.setScissor(Math.floor(w/2),0,Math.ceil(w/2),h);renderer.render(scene,camera2);renderer.setScissorTest(false);} // responsive mobile full view / desktop split screen
+ }else{renderer.setScissorTest(false);renderer.setViewport(0,0,window.innerWidth,window.innerHeight);renderer.render(scene,camera1);} }
+requestAnimationFrame(animate);
+// METROVERSE: living-city systems layered onto the playable core.
+const isPhone = () => matchMedia('(max-width: 760px)').matches;
+let cash = 100, worldHours = 9.25, weather = 'CLEAR', weatherTimer = 0, rainPoints = null, rainData = null;
+let activeJob = null, ownedHome = false, wardrobe = 'CITY STARTER', inventory = [], phoneMessages = [
+  {from:'Metro City', text:'Welcome! Your city life starts with $100. Visit the Pizza Point manager for your first shift.'}
+];
+const moneyText = () => '$' + cash.toLocaleString('en-US');
+let updateMoney = () => { const e=$('moneyValue'); if(e)e.textContent=moneyText(); };
+const cityClock = () => {const h=Math.floor(worldHours)%24,m=Math.floor((worldHours%1)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');};
+
+// Extra interface: context interaction, smartphone, NPC dialogue, and city services.
+const extraStyle=document.createElement('style');extraStyle.textContent=`
+#cityReadout{position:fixed;z-index:7;top:62px;left:14px;display:flex;gap:7px;pointer-events:none;flex-wrap:wrap}
+#cityReadout span{padding:7px 10px;border-radius:10px;background:rgba(5,13,23,.72);border:1px solid #ffffff22;color:#e9f5fa;font-size:11px;backdrop-filter:blur(10px)}
+#interactionHint{position:fixed;z-index:9;bottom:22%;left:50%;transform:translateX(-50%);background:rgba(5,13,23,.83);border:1px solid #8de3dc88;border-radius:13px;padding:10px 15px;color:#f5ffff;font-size:12px;pointer-events:none;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 35px #0008}
+#dialoguePanel,#phonePanel{display:none;position:fixed;z-index:30;inset:0;place-items:center;background:#020811b8;backdrop-filter:blur(9px);padding:16px}
+#dialoguePanel.open,#phonePanel.open{display:grid}
+.dialogue-card{width:min(560px,100%);padding:22px;border-radius:20px;background:linear-gradient(145deg,#152d3d,#091725);border:1px solid #ffffff2b;box-shadow:0 24px 90px #000b}
+.dialogue-card h2{margin:0 0 7px;font-size:22px}.dialogue-card p{color:#b6c8d5;line-height:1.6;font-size:13px}.dialogue-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.dialogue-actions button{flex:1;min-width:120px}
+.phone-shell{width:min(420px,96vw);max-height:90vh;overflow:auto;border-radius:30px;border:5px solid #667b89;background:linear-gradient(155deg,#132c3e,#07121e);box-shadow:0 30px 100px #000c;padding:17px}
+.phone-top{display:flex;justify-content:space-between;font-size:11px;color:#b7d5e0;letter-spacing:.12em}.phone-screen{border-radius:19px;background:linear-gradient(145deg,#e5f0e9,#b9d0cb);color:#152c31;margin-top:15px;padding:15px;min-height:390px}
+.phone-screen h2{margin:5px 0 4px;font-size:24px;color:#102b34}.phone-screen p{font-size:12px;color:#496268;line-height:1.5}.phone-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}.phone-apps button{height:83px;border:0;border-radius:15px;background:#ffffffc9;color:#19333a;font-size:11px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center}.phone-apps b{font-size:25px}.phone-chat{background:#ffffffc9;border-radius:12px;padding:10px;max-height:180px;overflow:auto;font-size:12px;margin:12px 0}.phone-chat div{padding:7px;border-bottom:1px solid #d2e1dc}.phone-input{display:flex;gap:6px}.phone-input input{min-width:0;flex:1;border-radius:9px;border:1px solid #b4c9c4;padding:10px;color:#142b31;background:white}
+#worldServices{display:none}#worldServices.active{display:block}.service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.service-item{border:1px solid #ffffff1c;border-radius:13px;padding:13px;background:#132a3b}.service-item h3{margin:0 0 5px;font-size:14px}.service-item p{font-size:11px;color:#aebfcd;min-height:30px}.service-item button{width:100%;font-size:10px}
+#jobBadge{position:fixed;left:50%;top:115px;transform:translateX(-50%);z-index:7;background:#163d3bdf;border:1px solid #75e2b9a0;color:#dffff0;padding:8px 13px;border-radius:100px;font-size:11px;display:none;pointer-events:none}
+@media(max-width:760px){#cityReadout{top:auto;left:8px;bottom:178px;gap:5px}#cityReadout span{font-size:9px;padding:6px 8px}#interactionHint{bottom:210px;font-size:11px}#jobBadge{top:92px;font-size:10px}.dialogue-card{padding:17px}.phone-shell{width:min(380px,96vw)}.phone-screen{min-height:360px}}
+`;document.head.appendChild(extraStyle);
+const readout=document.createElement('div');readout.id='cityReadout';readout.innerHTML='<span id="clockValue">09:15</span><span id="weatherValue">☀ CLEAR</span><span>WALLET <b id="moneyValue">$100</b></span>';document.body.appendChild(readout);
+const hint=document.createElement('div');hint.id='interactionHint';document.body.appendChild(hint);
+const jobBadge=document.createElement('div');jobBadge.id='jobBadge';document.body.appendChild(jobBadge);
+const dlg=document.createElement('div');dlg.id='dialoguePanel';dlg.innerHTML='<div class="dialogue-card"><div class="stat-title" id="dialogueRole">CITY LIFE / INTERACTION</div><h2 id="dialogueTitle">Hello there</h2><p id="dialogueText"></p><div class="dialogue-actions" id="dialogueActions"></div><div style="text-align:right;margin-top:14px"><button id="dialogueClose">CLOSE</button></div></div>';document.body.appendChild(dlg);
+const phone=document.createElement('div');phone.id='phonePanel';phone.innerHTML=`<div class="phone-shell"><div class="phone-top"><span>METRO MOBILE</span><span id="phoneClock">09:15 ▰▰▰</span></div><div class="phone-screen"><h2>metro<span style="color:#168b89">life</span></h2><p>City services · Messages · Camera</p><div id="phoneHome"><div class="phone-apps"><button data-app="messages"><b>💬</b>Messages</button><button data-app="camera"><b>📷</b>Camera</button><button data-app="jobs"><b>💼</b>Jobs</button><button data-app="map"><b>🗺️</b>City Map</button><button data-app="wallet"><b>💳</b>Wallet</button><button data-app="settings"><b>⚙️</b>Settings</button></div></div><div id="phoneApp" style="display:none"></div></div><div style="display:flex;gap:8px;margin-top:12px"><button id="phoneBack" style="flex:1">HOME</button><button id="phoneClose" style="flex:1">CLOSE PHONE</button></div></div>`;document.body.appendChild(phone);
+// Add phone, services and interaction entry points to the top bar.
+const hudActions=document.querySelector('.hud-actions');if(hudActions){const b=document.createElement('button');b.id='phoneBtn';b.textContent='PHONE';hudActions.insertBefore(b,$('exitBtn'));const w=document.createElement('button');w.id='servicesBtn';w.textContent='CITY';hudActions.insertBefore(w,$('exitBtn'));}
+// Services panel uses the existing panel shell.
+const services=document.createElement('div');services.id='worldServices';services.innerHTML=`<p class="section-note">Metro City services. Explore, work, shop, furnish a home and build your own daily routine.</p><div class="service-grid">
+<div class="service-item"><h3>🍕 Pizza Point</h3><p>Ask the manager for a courier shift or order a meal.</p><button data-service="pizza">OPEN SHOP</button></div>
+<div class="service-item"><h3>🏠 Real Estate</h3><p>Buy your starter apartment and unlock your own home.</p><button data-service="home">VIEW HOMES</button></div>
+<div class="service-item"><h3>👕 Fashion Street</h3><p>Change your outfit with different city styles.</p><button data-service="clothes">CLOTHING</button></div>
+<div class="service-item"><h3>⛽ Metro Fuel</h3><p>Refuel a vehicle and keep exploring.</p><button data-service="fuel">FUEL</button></div>
+<div class="service-item"><h3>🚘 Auto Gallery</h3><p>Browse a car, bike or coach bus showroom.</p><button data-service="showroom">SHOWROOM</button></div>
+<div class="service-item"><h3>🍜 Food Market</h3><p>Meals, bakery, snacks, fruit and non-alcoholic drinks.</p><button data-service="food">FOOD MENU</button></div>
+</div>`; $('panel').querySelector('.panel-card').appendChild(services);
+function openServices(){openPanel('services');$('missionsContent').style.display='none';$('arcadeContent').style.display='none';$('mapContent').style.display='none';services.classList.add('active');$('panelTitle').textContent='METRO CITY / SERVICES';}
+const oldOpenPanel=openPanel; // retain mission/arcade/map behavior
+const openPanelBase=openPanel;
+// Patch panel visibility for the extra services view.
+$('servicesBtn').onclick=openServices;
+$('missionsBtn').addEventListener('click',()=>services.classList.remove('active'));
+$('arcadeBtn').addEventListener('click',()=>services.classList.remove('active'));
+$('mapBtn').addEventListener('click',()=>services.classList.remove('active'));
+$('closePanel').addEventListener('click',()=>services.classList.remove('active'));
+$('phoneBtn').onclick=()=>openPhone();
+
+// Road detail: reflective zebra crossings, stop bars, lane studs and raised curb strips.
+const stripeMat=new THREE.MeshStandardMaterial({color:0xe8e6d9,roughness:.35,metalness:.12,emissive:0x24231d});
+const amberReflect= new THREE.MeshStandardMaterial({color:0xe5b84b,roughness:.28,metalness:.55,emissive:0x40300b});
+function roadDetail(x,z,vertical=false){for(let i=0;i<9;i++){let offset=(i-4)*1.35;box(scene,x+(vertical?offset:0),.09,z+(vertical?0:offset),vertical?.72:7,.07,vertical?7:.72,stripeMat,false);}for(let i=0;i<8;i++){let offset=(i-3.5)*1.5;let o=new THREE.Mesh(new THREE.BoxGeometry(.25,.04,.25),amberReflect);o.position.set(x+(vertical?offset:0),.10,z+(vertical?0:offset));scene.add(o);}}
+[-200,-100,0,100,200].forEach(v=>{roadDetail(v,0,true);roadDetail(0,v,false);});
+// More POIs: visible facade, illuminated signs and an actual enterable interior.
+const poi=[];
+const poiDefs=[
+ {name:'PIZZA POINT',type:'pizza',x:-18,z:-48,color:0xb94d3d,role:'Manager'},
+ {name:'SUNRISE APARTMENTS',type:'home',x:48,z:-52,color:0x9b8063,role:'Resident'},
+ {name:'METRO POLICE',type:'police',x:-112,z:28,color:0x536d88,role:'Officer'},
+ {name:'NOVA SCIENCE LAB',type:'lab',x:62,z:90,color:0x4a8390,role:'Scientist'},
+ {name:'CITY LIBRARY',type:'library',x:-145,z:105,color:0x977b56,role:'Librarian'},
+ {name:'GRAND METRO HOTEL',type:'hotel',x:115,z:132,color:0x8f9ba6,role:'Reception'},
+ {name:'IRONWORKS FACTORY',type:'factory',x:232,z:102,color:0x707b80,role:'Foreman'},
+ {name:'GREENFIELD FARM',type:'farm',x:252,z:240,color:0x64844f,role:'Farmer'},
+ {name:'OCEANFRONT STADIUM',type:'stadium',x:-228,z:105,color:0x708b91,role:'Coach'},
+ {name:'METRO MOTOR GALLERY',type:'showroom',x:130,z:-95,color:0x4e6b82,role:'Dealer'},
+ {name:'METRO FUEL',type:'fuel',x:-120,z:-120,color:0x92794f,role:'Attendant'},
+ {name:'COASTAL BEACH CLUB',type:'beach',x:-260,z:-280,color:0x8d907c,role:'Lifeguard'}
+];
+function makePoi(def){const g=new THREE.Group();const wall=mat(def.color,.76),trim=mat(0xd8c8a7,.45,.18),glass=mat(0x7fb6c3,.2,.3);box(g,0,4.2,0,20,8,15,wall);box(g,0,8.35,0,21,.5,16,trim);box(g,0,1.6,7.58,3.0,3.2,.18,mat(0x4b382b));box(g,-6.1,4,7.61,4,3.2,.16,glass,false);box(g,6.1,4,7.61,4,3.2,.16,glass,false);box(g,0,6.5,7.7,18,.22,.22,trim,false);for(let side of [-1,1]){box(g,side*10.1,4,0,.4,8,.4,trim,false);}
+ const d=new THREE.Mesh(new THREE.BoxGeometry(2.6,3,.2),mat(0x594332));d.position.set(0,1.5,7.78);g.add(d);g.position.set(def.x,0,def.z);scene.add(g);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(17,2.5),new THREE.MeshBasicMaterial({map:(()=>{let c=document.createElement('canvas');c.width=512;c.height=96;let q=c.getContext('2d');q.fillStyle='#091826';q.fillRect(0,0,512,96);q.fillStyle='#c6f3ed';q.font='bold 42px Arial';q.textAlign='center';q.fillText(def.name,256,64);return new THREE.CanvasTexture(c)})(),transparent:true}));sign.position.set(def.x,7,def.z+7.9);scene.add(sign);
+ const pointLight=new THREE.PointLight(0xffd99c,0.6,22);pointLight.position.set(def.x,5,def.z+10);scene.add(pointLight);
+ solidBounds.push({minX:def.x-10,maxX:def.x+10,minZ:def.z-7.5,maxZ:def.z+7.5,kind:'poi',doorX:def.x,doorZ:def.z+7.5});const p={...def,group:g,door:d,light:pointLight,front:new THREE.Vector3(def.x,0,def.z+12),open:false};poi.push(p);
+}
+poiDefs.forEach(makePoi);
+// A central glass-roof atrium inspired by the supplied image.
+const atrium=new THREE.Group();scene.add(atrium);atrium.position.set(-82,0,190);
+box(atrium,0,.1,0,52,.3,42,mat(0x9d6549,.7),false);box(atrium,0,.45,-20,52,.7,1.2,mat(0x695447));box(atrium,-25,7,0,1,14,42,mat(0x9a7959));box(atrium,25,7,0,1,14,42,mat(0x9a7959));box(atrium,0,13,0,52,.45,42,mat(0x92795e));
+for(let x=-21;x<=21;x+=7){const pane=new THREE.Mesh(new THREE.BoxGeometry(6.7,.14,37),M.glass);pane.position.set(x,12.8,0);atrium.add(pane);box(atrium,x,13.2,0,.18,.45,40,mat(0x665a48));}
+for(let z=-14;z<=14;z+=14){box(atrium,0,13,z,52,.3,.3,mat(0x665a48));}
+for(let x of [-18,18]){for(let z of [-13,13]){box(atrium,x,.8,z,.2,1.6,.2,mat(0x3c3027));box(atrium,x,.8,z+3,5,.35,1.1,mat(0x3d3934));}}
+const planter=new THREE.Mesh(new THREE.CylinderGeometry(5.8,6.2,.8,32),mat(0x56514a));planter.position.set(0,.55,0);atrium.add(planter);const atriumTree=cyl(atrium,0,4,0,.45,.8,7,M.trunk,12);for(let i=0;i<7;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3.5,2),new THREE.MeshStandardMaterial({color:0x709b51,roughness:.9}));crown.position.set(Math.sin(i*3)*2,8+Math.cos(i*2)*2,Math.cos(i*4)*2);atrium.add(crown);}
+for(let i=0;i<4;i++){box(atrium,-17+i*11,.65,10,4.5,.45,1.1,mat(0x503a2d));box(atrium,-17+i*11,1.35,10,4.4,.9,.16,mat(0x6f543c));}
+label('GLASS GARDEN ATRIUM',-82,190,0xffffff);
+// A beach coastline and a broader ocean surface.
+const seaGeo=new THREE.PlaneGeometry(165,115,42,30);seaGeo.rotateX(-Math.PI/2);const seaMat=new THREE.MeshStandardMaterial({color:0x1e7189,roughness:.22,metalness:.15,transparent:true,opacity:.94});const sea=new THREE.Mesh(seaGeo,seaMat);sea.position.set(-270,.18,-325);sea.receiveShadow=true;scene.add(sea);const seaBase=seaGeo.attributes.position.array.slice();
+const sand=mat(0xc7b58c,.96);box(scene,-270,.02,-260,180,.12,16,sand,false);
+// A bike with a rider-ready seat, two wheels and simple drive physics.
+function createBike(x,z){const g=new THREE.Group(),frame=mat(0xc8493f,.35,.45),rubber=mat(0x10151a,.9),metal=mat(0x9daab0,.25,.75);for(let zz of [-1.15,1.15]){let w=new THREE.Mesh(new THREE.TorusGeometry(.48,.12,9,18),rubber);w.rotation.y=Math.PI/2;w.position.set(0,.55,zz);g.add(w);}box(g,0,1.02,0,.38,.28,1.4,frame);cyl(g,0,.93,-.2,.32,.32,.55,metal);box(g,0,1.5,.55,.5,.12,.55,mat(0x262a31));box(g,0,1.48,-.65,.52,.16,.18,frame);box(g,0,1.95,-.8,.5,.25,.12,mat(0x252e38));g.position.set(x,0,z);scene.add(g);return {group:g,type:'bike',length:3,width:1.2,maxSpeed:32,speed:0,occupied:null,rot:0};}
+vehicles.push(createBike(-8,-22),createBike(80,155));
+// Non-violent city-life NPCs with day schedules and waypoint routines.
+const npcs=[];
+function spawnNpc(name,role,x,z,color,dx,dz){const g=makePerson(color);g.position.set(x,0,z);npcs.push({name,role,group:g,home:new THREE.Vector3(x,0,z),a:new THREE.Vector3(x,0,z),b:new THREE.Vector3(x+dx,0,z+dz),phase:Math.random()*6.28,dialogue:`Hello! I'm ${name}. Welcome to Metro City.`});return npcs[npcs.length-1];}
+const manager=spawnNpc('Maya','Pizza Point Manager',-18, -30,0xc77b54,3,2);
+spawnNpc('Officer Lee','Community Police',-112,42,0x344e75,4,-3);
+spawnNpc('Ari','Lab Researcher',62,103,0x4c9c9e,-3,3);
+spawnNpc('Noah','Library Assistant',-145,118,0x98734e,2,-3);
+spawnNpc('Rina','Hotel Reception',115,145,0x9d5e87,-3,1);
+spawnNpc('Farmer Jo','Farm Worker',252,253,0x68915a,5,2);
+spawnNpc('Coach Sam','Stadium Coach',-228,118,0x4b76a1,3,0);
+// Farm animals: simple wandering life, not static icons.
+const animals=[];
+function animal(x,z,color,type){const g=new THREE.Group();let body=mat(color),dark=mat(0x34302b),muzzle=mat(0xc5a99a);const b=new THREE.Mesh(new THREE.BoxGeometry(type==='cow'?2.2:1.25,1.25,1.0),body);b.position.y=1;g.add(b);for(let sx of [-.65,.65])for(let sz of [-.28,.28])cyl(g,sx,.42,sz,.12,.14,.75,dark,7);let head=new THREE.Mesh(new THREE.BoxGeometry(.68,.7,.7),body);head.position.set(0,1.6,-.62);g.add(head);if(type==='cow'){box(g,-.55,1.42,.5,.28,.3,.15,mat(0x292522));box(g,.45,.85,-.52,.3,.4,.2,mat(0x292522));}g.position.set(x,0,z);scene.add(g);animals.push({group:g,x,z,phase:Math.random()*6.28});}
+animal(248,230,0xf0e9d8,'cow');animal(258,232,0x4b3e35,'cow');animal(244,248,0xb8a58f,'pig');
+// Interior streaming: reusable detailed room loaded as the player enters a business/home.
+const interiorRoot=new THREE.Group();scene.add(interiorRoot);let currentInterior=null;
+function clearInterior(){while(interiorRoot.children.length){const o=interiorRoot.children.pop();o.parent=null;}}
+function interiorLamp(x,y,z,color=0xffd49a){const l=new THREE.PointLight(color,1.3,20);l.position.set(x,y,z);interiorRoot.add(l);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color}));bulb.position.set(x,y,z);interiorRoot.add(bulb);}
+function makeMarbleMaterial(){const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');const grad=g.createLinearGradient(0,0,512,512);grad.addColorStop(0,'#777a7b');grad.addColorStop(.45,'#a0a1a0');grad.addColorStop(1,'#666b6e');g.fillStyle=grad;g.fillRect(0,0,512,512);for(let i=0;i<10000;i++){const x=Math.random()*512,y=Math.random()*512,a=Math.random()*.055;g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(x,y,1+Math.random()*2,1+Math.random()*2);}g.lineCap='round';for(let i=0;i<28;i++){let x=Math.random()*512,y=Math.random()*512;g.beginPath();g.moveTo(x,y);for(let j=0;j<5;j++){x+=(Math.random()-.5)*95;y+=(Math.random()-.5)*75;g.lineTo(x,y);}g.strokeStyle=`rgba(225,230,231,${.08+Math.random()*.16})`;g.lineWidth=.5+Math.random()*2.2;g.stroke();}g.strokeStyle='rgba(38,43,45,.23)';g.lineWidth=4;g.strokeRect(1,1,510,510);const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,2);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.34,metalness:.06});}
+const metroMarble=makeMarbleMaterial();
+function buildInterior(type){clearInterior();currentInterior=type;const floor=mat(0x8a6548,.72),wall=mat(0xb9ae9c),tile=metroMarble,wood=mat(0x503a2c),fabric=mat(0x527c91),white=mat(0xe4e0d5),chrome=mat(0xbac5c8,.2,.8);
+ box(interiorRoot,700,-.18,0,34,.35,28,floor,false);box(interiorRoot,700,5.2,-14,34,10,.4,wall,false);box(interiorRoot,683,5,0,.4,10,28,wall,false);box(interiorRoot,717,5,0,.4,10,28,wall,false);box(interiorRoot,700,5.2,14,34,10,.4,wall,false);box(interiorRoot,700,10.2,0,34,.3,28,mat(0x64727b),false);
+ // skylight strips and exposed beams; warm daylight from the image reference.
+ for(let x=688;x<=712;x+=8){const glass=new THREE.Mesh(new THREE.BoxGeometry(7.5,.12,26),M.glass);glass.position.set(x,9.8,0);interiorRoot.add(glass);box(interiorRoot,x,10,.0,.18,.3,27,wood,false);}
+ for(let z=-12;z<=12;z+=6){box(interiorRoot,700,10,z,34,.24,.22,wood,false);}
+ for(let x of [690,710]){for(let z of [-9,9])box(interiorRoot,x,1.2,z,.22,2.4,.22,wood,false);}
+ interiorLamp(693,8,0);interiorLamp(707,8,0,0xffe2b2);
+ if(type==='home'||type==='hotel'){
+  // Bedroom: mattress, bed frame, selectable sheets and pillows.
+  box(interiorRoot,694,1,-8,7,.7,4,wood);box(interiorRoot,694,1.55,-8,6.7,.42,3.8,white);box(interiorRoot,694,1.8,-8,6.5,.18,3.7,fabric);box(interiorRoot,692.4,2.08,-9,1.6,.45,1.1,mat(0xf0eadf));box(interiorRoot,695.2,2.08,-9,1.6,.45,1.1,mat(0xc8d9ea));
+  box(interiorRoot,700,1,-5,1.4,1.8,.5,wood);box(interiorRoot,700,2,-5,.8,.1,.22,mat(0xffd486));
+  // Bathroom with tub, washing machine, sink, toilet and shower.
+  box(interiorRoot,708,1,-7,8,1.2,4,tile);box(interiorRoot,708,1.65,-7,7.5,.35,3.5,white);box(interiorRoot,710,1.6,-7,.5,.5,.3,chrome);cyl(interiorRoot,706,1.7,-7,.16,.16,.5,chrome);
+  box(interiorRoot,710,1,-1,2.1,2,.2,white);box(interiorRoot,710,2,-1,2.2,.18,2.1,M.glass,false);box(interiorRoot,713,1,2,2.2,1.8,2.2,white);box(interiorRoot,713,2,2,.8,.15,.8,chrome);box(interiorRoot,705,1,3,2.6,2,2.3,white);box(interiorRoot,705,2.05,3,2.2,.16,1.9,chrome);box(interiorRoot,705,2.5,3,1,.06,.7,mat(0x243b4c));
+  // Kitchen and dining.
+  box(interiorRoot,690,1,5,5,.9,2.6,wood);box(interiorRoot,690,1.8,5,5,.9,2.6,white);box(interiorRoot,687,1.9,6,1,.2,.7,mat(0x313b43));box(interiorRoot,697,1,7,3,.5,2,wood);for(let x of [696,698])box(interiorRoot,x,.5,8,.18,1,.18,wood);
+  label('HOME INTERIOR',700,0);
+ } else if(type==='pizza'||type==='food'){
+  box(interiorRoot,700,1,4,13,1.2,2,wood);box(interiorRoot,700,1.7,4,13,.25,2,mat(0xd9b68a));box(interiorRoot,700,2.3,0,2,.9,1,mat(0x373a3c));box(interiorRoot,700,2.8,0,.7,.15,.7,mat(0xf3c16d));
+  for(let x of [691,700,709]){box(interiorRoot,x,1,-6,2.8,.3,2.8,wood);cyl(interiorRoot,x,1.1,-6,.65,.65,.12,mat(0xc9b49b));for(let s of [-1,1])box(interiorRoot,x+s*2,0.55,-6,.35,1.1,.35,wood);}
+  for(let i=0;i<5;i++)box(interiorRoot,686+i*2,3.4,-12,1.5,2.2,.25,mat(0x76533a));label('PIZZA POINT',700,0);
+ } else if(type==='police'){
+  for(let x of [692,700,708]){box(interiorRoot,x,1,1,4,.9,2,wood);box(interiorRoot,x,1.7,1,4,.22,2,mat(0x4c667b));box(interiorRoot,x,2.5,-1,1.2,1.8,.15,mat(0x486b89));}
+  box(interiorRoot,700,1,-7,10,1,3,mat(0x455b71));label('COMMUNITY POLICE',700,0);
+ } else if(type==='lab'||type==='factory'){
+  for(let x of [691,700,709]){box(interiorRoot,x,1,-2,4,.35,7,chrome);for(let z of [-4,0,3])cyl(interiorRoot,x,1.9,z,.5,.5,1.5,mat(0x8ac5cd,.2,.35));}
+  for(let x of [690,710])cyl(interiorRoot,x,4,-9,1.2,1.2,5,mat(0x59666c,.4,.5));label(type==='lab'?'NOVA SCIENCE LAB':'IRONWORKS',700,0);
+ } else if(type==='library'){
+  for(let x of [688,693,707,712]){box(interiorRoot,x,3,-7,1,5,12,wood);for(let y=1;y<=5;y+=1){box(interiorRoot,x,y,-7,1.2,.12,12,mat(0x9b795a));for(let z=-12;z<0;z+=1.2)box(interiorRoot,x,y+.35,z,.55,.7,.45,mat([0x9a5b4b,0x4a718b,0x8c8a5a][Math.floor(Math.random()*3)]),false);}}
+  box(interiorRoot,700,1,4,8,.4,3,wood);label('CITY LIBRARY',700,0);
+ } else if(type==='showroom'){
+  for(let x of [691,700,709]){const display=box(interiorRoot,x,.35,-3,5,.35,7,mat(0x546b77,.3,.5));display.material=mat(0x586c77,.24,.55);}
+  box(interiorRoot,700,1,8,12,.9,2,wood);label('METRO MOTOR GALLERY',700,0);
+ } else if(type==='farm'){
+  box(interiorRoot,700,1,-4,12,2,8,wood);for(let x of [692,708])for(let z of [-8,0])box(interiorRoot,x,2,z,.3,4,.3,wood);label('GREENFIELD BARN',700,0);
+ } else if(type==='stadium'){
+  for(let i=0;i<12;i++){box(interiorRoot,687+i*2.3,1,-7,1.8,.5,4,mat(0x46716b));box(interiorRoot,687+i*2.3,2,-9,1.8,.5,4,mat(0x46716b));}box(interiorRoot,700,.2,5,25,.25,12,mat(0x4f8c55));label('STADIUM CLUB',700,0);
+ } else {box(interiorRoot,700,1,0,12,1,4,wood);}
+}
+function enterPoi(p,def){p.inside=def.type;p.activePoi=def;p.lastOutside=p.group.position.clone();def.door.rotation.y=Math.PI/2;p.group.position.set(700,0,3);p.yaw=Math.PI;interiorRoot.visible=true;buildInterior(def.type);toast('Door opened · Entered '+def.name);hint.style.display='none';}
+function leaveInterior(p){if(!p.inside)return;if(p.activePoi){p.activePoi.door.rotation.y=0;p.activePoi=null;}p.inside=null;p.group.position.copy(p.lastOutside||new THREE.Vector3(0,0,12));interiorRoot.visible=false;toast('You stepped outside');}
+function closestPoi(p){let pos=p.group.position;let best=null,d=999;poi.forEach(q=>{let dd=pos.distanceTo(q.front);if(dd<d){d=dd;best=q;}});return d<11?best:null;}
+function closestNpc(p){let pos=p.group.position,best=null,d=999;npcs.forEach(n=>{let dd=pos.distanceTo(n.group.position);if(dd<d){d=dd;best=n;}});return d<5?best:null;}
+function openDialogue(role,title,text,actions){$('dialogueRole').textContent=role.toUpperCase();$('dialogueTitle').textContent=title;$('dialogueText').textContent=text;const host=$('dialogueActions');host.innerHTML='';actions.forEach(a=>{const b=document.createElement('button');b.textContent=a.label;b.onclick=()=>{a.action();};host.appendChild(b);});dlg.classList.add('open');}
+$('dialogueClose').onclick=()=>dlg.classList.remove('open');
+function showMenuItems(kind){dlg.classList.remove('open');openDialogue('CITY SERVICES',kind==='food'?'What would you like today?':kind==='clothes'?'Choose your city look':'Service Desk','Select an option below. Your wallet starts at $100.',[]);const host=$('dialogueActions');host.innerHTML='';let items=[];
+ if(kind==='food')items=[['🍕 Margherita Pizza',18],['🍕 Veggie Pizza',20],['🍝 Pasta Bowl',16],['🥟 Dumplings',12],['🍜 Ramen',15],['🍲 Noodle Soup',13],['🥪 Sandwich',9],['🥐 Croissant',6],['🥞 Pancakes',10],['🧇 Waffles',11],['🍱 Bento Box',19],['🍛 Curry Rice',14],['🥗 Garden Salad',12],['🥙 Falafel Wrap',13],['🌮 Veg Tacos',12],['🌯 Burrito',14],['🍔 Veg Burger',15],['🌭 Veg Hot Dog',10],['🥯 Bagel',5],['🧀 Cheese Toast',8],['🍳 Breakfast Plate',14],['🍦 Ice Cream',7],['🍮 Custard',8],['🍿 Popcorn',5],['🍫 Chocolate',4],['🍉 Watermelon',6],['🍓 Berry Cup',9],['🧋 Milk Tea',6],['🥛 Smoothie',7],['🧃 Orange Juice',5],['🫖 Green Tea',4]];
+ if(kind==='clothes')items=[['Streetwear Outfit · Teal',30],['Formal Outfit · Charcoal',45],['Sport Outfit · Green',25],['Rain Jacket · Navy',20],['Winter Coat · Plum',55],['Denim Outfit',38],['Summer Outfit',28],['Traditional Outfit',42],['Workwear Outfit',35],['Explorer Outfit',48],['Sneakers',22],['Leather Shoes',32],['Cap and Glasses',18]];
+ if(kind==='food'||kind==='clothes'){items.forEach(([name,cost])=>{let b=document.createElement('button');b.textContent=name+' · $'+cost;b.onclick=()=>{if(cash<cost){toast('Not enough money');return;}cash-=cost;if(kind==='food')inventory.push(name);else{wardrobe=name;const palette={'Streetwear Outfit':0x3d8fa5,'Formal Outfit':0x303747,'Sport Outfit':0x4e9a63,'Rain Jacket':0x344f83,'Winter Coat':0x8a638e};if(players[0]?.group.children[0]?.material?.color)players[0].group.children[0].material.color.setHex(palette[name]||0x45cad5);}updateMoney();toast(kind==='food'?'Added '+name+' to your bag':'Outfit changed: '+name);};host.appendChild(b);});}
+ if(kind==='fuel'){let b=document.createElement('button');b.textContent='Refuel · $12';b.onclick=()=>{if(cash>=12){cash-=12;updateMoney();toast('Vehicle refuelled');}else toast('Not enough money');};host.appendChild(b);}
+ if(kind==='showroom'){[['City Compact',500],['Metro Bike',350],['Coach Bus',2800]].forEach(([name,cost])=>{let b=document.createElement('button');b.textContent=name+' · $'+cost;b.onclick=()=>{if(cash<cost){toast('Keep saving. Delivery jobs pay cash.');return;}cash-=cost;updateMoney();const px=players[0]?.group.position.x||0,pz=players[0]?.group.position.z||0;if(name==='Metro Bike')vehicles.push(createBike(px+5,pz+5));else vehicles.push(makeVehicle(name==='Coach Bus'?'bus':'car',px+6,pz+7,name==='Coach Bus'?0xe1ba62:0x4a91bd));toast(name+' delivered to the showroom parking area.');};host.appendChild(b);});}
+ if(kind==='home'){let b=document.createElement('button');b.textContent=ownedHome?'Your apartment is yours':'Buy Starter Apartment · $80';b.onclick=()=>{if(ownedHome){toast('Home access unlocked');return;}if(cash<80){toast('You need $80');return;}cash-=80;ownedHome=true;updateMoney();toast('Apartment purchased! Home interior unlocked.');};host.appendChild(b);}
+}
+function interactNpc(n,p){if(n===manager){openDialogue('PIZZA POINT / MANAGER','Maya · Store Manager','Hey! We need reliable couriers. You can take a delivery shift, order something to eat, or ask about the city.',[
+ {label:'Take Pizza Job · +$55',action:()=>{dlg.classList.remove('open');activeJob={type:'pizza',target:new THREE.Vector3(118,0,60),reward:55,text:'Deliver the pizza to the apartment block'};marker.position.copy(activeJob.target);marker.visible=true;jobBadge.style.display='block';jobBadge.textContent='🍕 JOB: DELIVERY · FOLLOW THE MARKER';toast('Job accepted. A scooter is parked nearby.');}},
+ {label:'Order Food',action:()=>showMenuItems('food')},{label:'What jobs exist?',action:()=>{dlg.classList.remove('open');openDialogue('CITY GUIDE','Available work','Pizza courier, bus driver, hotel reception, farm helper, factory shift and pilot training are planned city jobs. The pizza courier shift is playable now.',[{label:'Accept courier job',action:()=>interactNpc(manager,p)}]);}}
+ ]);}else{openDialogue(n.role,n.name,n.dialogue,[{label:'Ask about the city',action:()=>{dlg.classList.remove('open');toast('Try the map, city service desk and nearby building doors.');}},{label:'Goodbye',action:()=>dlg.classList.remove('open')}]);}}
+function interiorInteract(p){if(!p.inside)return false;const x=p.group.position.x,z=p.group.position.z;if(p.inside==='home'||p.inside==='hotel'){
+ if(Math.abs(x-694)<4&&Math.abs(z+8)<4){openDialogue('HOME','Rest & sleep','The bedroom is quiet. Sleeping advances the city clock and restores your energy.',[{label:'Sleep 8 hours',action:()=>{worldHours=(worldHours+8)%24;dlg.classList.remove('open');toast('You rested. Time is now '+cityClock());}}]);return true;}
+ if(Math.abs(x-708)<5&&Math.abs(z+7)<4){openDialogue('BATHROOM','Bathroom','Bathtub, shower, sink, washing machine and fresh towels.',[{label:'Wash clothes',action:()=>{dlg.classList.remove('open');toast('Laundry cycle started');}},{label:'Take a shower',action:()=>{dlg.classList.remove('open');toast('You feel refreshed');}}]);return true;}
+ }
+ if((p.inside==='pizza'||p.inside==='food')&&Math.abs(z-4)<4){showMenuItems('food');return true;}
+ toast('Nothing to interact with here. Press E again near the room exit.');return false;}
+function handleInteract(p){if(p.inside){if(interiorInteract(p))return;leaveInterior(p);return;}
+ const n=closestNpc(p);if(n){interactNpc(n,p);return;}
+ const q=closestPoi(p);if(q){if(q.type==='home'&&!ownedHome){openDialogue('REAL ESTATE','Sunrise Apartments','A furnished starter home with bedroom, kitchen and bathroom. Purchase price: $80.',[{label:'Buy Home · $80',action:()=>{if(cash<80){toast('Not enough money');return;}cash-=80;ownedHome=true;updateMoney();dlg.classList.remove('open');enterPoi(p,q);}} ,{label:'View Interior',action:()=>{dlg.classList.remove('open');enterPoi(p,q);}}]);return;}
+ if(q.type==='pizza'){enterPoi(p,q);return;}if(q.type==='fuel'){openDialogue('METRO FUEL','Service station','Fuel up before the next drive.',[{label:'Refuel · $12',action:()=>{if(cash>=12){cash-=12;updateMoney();dlg.classList.remove('open');toast('Fuel topped up');}else toast('Not enough money');}}]);return;}
+ if(q.type==='showroom'){enterPoi(p,q);return;}if(q.type==='beach'){enterPoi(p,q);return;}enterPoi(p,q);return;}
+ if(p.vehicle){toggleVehicle(p);return;}const v=nearestVehicle(p);if(v){toggleVehicle(p);return;}toast('Move closer to a person, a building door or a vehicle.');}
+// Replace the simple vehicle-only E action with context-sensitive world interaction.
+const originalKeydownHandlers = held;
+window.addEventListener('keydown',e=>{if(!started)return;const k=e.key.toLowerCase();if(k==='p'&&!e.repeat){openPhone();e.stopImmediatePropagation();return;}if(k==='e'&&!e.repeat){const p=players[0];if(p)handleInteract(p);e.stopImmediatePropagation();}},true);
+// Phone apps, local chat and screenshot-style camera.
+function openPhone(){phone.classList.add('open');$('phoneClock').textContent=cityClock()+' ▰▰▰';$('phoneHome').style.display='block';$('phoneApp').style.display='none';}
+$('phoneClose').onclick=()=>phone.classList.remove('open');$('phoneBack').onclick=()=>{$('phoneHome').style.display='block';$('phoneApp').style.display='none';};
+function phoneApp(name){$('phoneHome').style.display='none';const app=$('phoneApp');app.style.display='block';app.innerHTML='';
+ if(name==='messages'){app.innerHTML='<h3>Messages</h3><div class="phone-chat" id="phoneChat"></div><div class="phone-input"><input id="chatText" maxlength="100" placeholder="Message Metro City..."/><button id="sendChat">SEND</button></div>';const c=$('phoneChat');phoneMessages.forEach(m=>{const d=document.createElement('div');d.textContent=m.from+': '+m.text;c.appendChild(d);});$('sendChat').onclick=()=>{const val=$('chatText').value.trim();if(val){phoneMessages.push({from:'You',text:val});if(onlineSocket&&onlineSocket.connected)onlineSocket.emit('room:chat',{text:val});const d=document.createElement('div');d.textContent='You: '+val;c.appendChild(d);$('chatText').value='';}};}
+ if(name==='camera'){app.innerHTML='<h3>Metro Camera</h3><p>Capture a moment in Metro City.</p><canvas id="photoCanvas" style="width:100%;border-radius:12px;background:#172d3b"></canvas><button id="snapPhoto" style="width:100%;margin-top:10px">CAPTURE FRAME</button><p id="photoStatus">Camera uses the current game view.</p>';const c=$('photoCanvas');c.width=360;c.height=200;try{c.getContext('2d').drawImage($('game'),0,0,c.width,c.height);}catch(e){}$('snapPhoto').onclick=()=>{try{const url=$('game').toDataURL('image/png');const a=document.createElement('a');a.href=url;a.download='metroverse-photo.png';a.click();$('photoStatus').textContent='Photo saved to your device.';}catch(e){$('photoStatus').textContent='Screenshot unavailable in this browser.';}};}
+ if(name==='jobs'){app.innerHTML='<h3>City Jobs</h3><p>Current playable job: Pizza courier · reward $55</p><p>Upcoming city careers: bus driver, factory technician, hotel desk, farm helper, pilot training and police community service.</p><button id="jobCall">CALL PIZZA POINT</button>'; $('jobCall').onclick=()=>{phone.classList.remove('open');toast('Visit Maya at Pizza Point to accept a shift.');};}
+ if(name==='map'){app.innerHTML='<h3>City Map</h3><p>Metro District · Pinewild Forest · Mirror Lake · Glass Garden Atrium · Coastal Beach · Farm · Stadium</p><p>Use the minimap and location signs to explore.</p>';}
+ if(name==='wallet'){app.innerHTML='<h3>Wallet</h3><h2 style="font-size:36px">'+moneyText()+'</h2><p>Permanent ID · '+profileId1+'</p><p>Home: '+(ownedHome?'Owned':'Not purchased')+'</p><p>Wardrobe: '+wardrobe+'</p><p>Inventory: '+(inventory.join(', ')||'Empty')+'</p>';}
+ if(name==='settings'){app.innerHTML='<h3>Quick Settings</h3><button id="phoneQuality">CHANGE GRAPHICS</button><button id="phoneWeather">CYCLE WEATHER</button><p>Graphics and weather are also available from the HUD.</p>'; $('phoneQuality').onclick=()=>{$('graphicsBtn').click();};$('phoneWeather').onclick=()=>cycleWeather();}
+}
+phone.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>phoneApp(b.dataset.app)));
+$('servicesBtn').onclick=openServices;
+services.querySelectorAll('[data-service]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.service;if(k==='pizza')interactNpc(manager,players[0]);else showMenuItems(k==='clothes'?'clothes':k==='food'?'food':k==='home'?'home':k);closePanel();}));
+
+// Jobs: complete the marker route for a cash reward.
+function updateJob(){if(!activeJob||!started)return;const p=players[0];if(!p)return;const pos=p.vehicle?p.vehicle.group.position:p.group.position;if(pos.distanceTo(activeJob.target)<12){cash+=activeJob.reward;updateMoney();toast('Delivery complete · +$'+activeJob.reward);activeJob=null;marker.visible=false;jobBadge.style.display='none';phoneMessages.push({from:'Maya · Pizza Point',text:'Great delivery! Your payment has been added.'});}}
+// Time, sun path, dynamic ambient, weather changes and lightweight rain particles.
+function createRain(){if(rainPoints)scene.remove(rainPoints);const count=520;const geo=new THREE.BufferGeometry();const arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(Math.random()-.5)*75;arr[i*3+1]=Math.random()*35+4;arr[i*3+2]=(Math.random()-.5)*75;}geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const material=new THREE.PointsMaterial({color:0xb9dced,size:.16,transparent:true,opacity:.55});rainPoints=new THREE.Points(geo,material);rainData=arr;scene.add(rainPoints);}
+function cycleWeather(){weather=weather==='CLEAR'?'RAIN':weather==='RAIN'?'FOG':'CLEAR';applyWeather();toast('Weather: '+weather.toLowerCase());}
+function applyWeather(){ $('weatherValue').textContent=weather==='CLEAR'?'☀ CLEAR':weather==='RAIN'?'🌧 RAIN':'🌫 FOG';if(weather==='RAIN'){if(!rainPoints)createRain();rainPoints.visible=true;M.road.roughness=.25;seaMat.roughness=.12;}else{if(rainPoints)rainPoints.visible=false;M.road.roughness=weather==='FOG'?.55:.82;}scene.fog.near=weather==='FOG'?35:weather==='RAIN'?75:120;scene.fog.far=weather==='FOG'?220:weather==='RAIN'?380:560;}
+function updateEnvironment(dt,now){worldHours=(worldHours+dt*.035)%24;const daylight=Math.max(0,Math.sin(((worldHours-6)/12)*Math.PI));const sunAngle=(worldHours/24)*Math.PI*2;sun.position.set(Math.cos(sunAngle)*150,Math.max(12,daylight*190),Math.sin(sunAngle)*150);sun.intensity=.13+daylight*1.25;hemi.intensity=.24+daylight*.92;sun.color.setHSL(.11,.42,.72+.18*daylight);const sky=new THREE.Color().setHSL(.56,.23,.10+daylight*.48);if(weather==='RAIN')sky.multiplyScalar(.74);if(weather==='FOG')sky.set(0x9aaeb0);scene.background=sky;scene.fog.color.copy(sky);$('clockValue').textContent=cityClock();$('phoneClock').textContent=cityClock()+' ▰▰▰';weatherTimer+=dt;if(weatherTimer>55){weatherTimer=0;if(Math.random()<.62){weather=['CLEAR','RAIN','FOG'][Math.floor(Math.random()*3)];applyWeather();toast('Weather changed: '+weather.toLowerCase());}}
+ if(rainPoints&&rainPoints.visible&&rainData){const pos=players[0]?.group.position||new THREE.Vector3();for(let i=0;i<rainData.length;i+=3){rainData[i]+=((pos.x-rainData[i])*.0008);rainData[i+1]-=dt*24;rainData[i+2]+=((pos.z-rainData[i+2])*.0008);if(rainData[i+1]<0){rainData[i]=pos.x+(Math.random()-.5)*75;rainData[i+1]=25+Math.random()*14;rainData[i+2]=pos.z+(Math.random()-.5)*75;}}rainPoints.geometry.attributes.position.needsUpdate=true;}
+ const pa=sea.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=seaBase[i*3],z=seaBase[i*3+2];pa.array[i*3+1]=seaBase[i*3+1]+Math.sin(now*.0006+x*.045+z*.035)*.24+Math.cos(now*.00035+z*.06)*.13;}pa.needsUpdate=true;sea.geometry.computeVertexNormals();
+}
+function updateNpcAI(now){npcs.forEach((n,i)=>{const hour=worldHours;const sleeping=hour>22||hour<6;const phase=now*.00018+n.phase+(sleeping?0:1.4);const mix=(Math.sin(phase)+1)/2;n.group.position.lerpVectors(n.a,n.b,mix);n.group.rotation.y=Math.atan2(n.b.x-n.a.x,n.b.z-n.a.z);});animals.forEach((a)=>{a.group.position.x=a.x+Math.sin(now*.00025+a.phase)*2;a.group.position.z=a.z+Math.cos(now*.0002+a.phase)*1.5;});}
+function updateContextHint(){if(!started||!players.length)return;const p=players[0];let msg='';if(p.inside){msg='Press E to use nearby room objects or exit';}else{const n=closestNpc(p),q=closestPoi(p),v=nearestVehicle(p);if(n)msg='E · Talk to '+n.name+' — '+n.role;else if(q)msg='E · Open '+q.name+' door';else if(v)msg='E · Enter '+(v.type==='bus'?'coach bus':v.type==='bike'?'motorbike':'car');}if(msg){hint.textContent=msg;hint.style.display='block';}else hint.style.display='none';}
+
+// Optional online co-op: a tiny room relay runs on the separate Node server in /server.
+let onlineSocket=null,onlinePeers=new Map(),onlineSendClock=0;
+function setOnlineBadge(text,ok=false){const b=$('onlineBadge');if(b){b.textContent=text;b.style.color=ok?'#94f0c2':'#ffc66d';}const l=$('loginOnlineStatus');if(l)l.textContent=text;}
+function connectMetroverseRoom(){const endpoint=(window.METROVERSE_SERVER_URL||'').trim();if(!endpoint||!window.io){setOnlineBadge('LOCAL SESSION · SERVER NOT CONFIGURED');return;}const room=($('roomCode').value||'METRO-01').trim().toUpperCase();if(!/^[A-Z0-9-]{3,16}$/.test(room)){toast('Room code must be 3–16 letters, numbers or hyphens.');return;}try{onlineSocket=io(endpoint,{transports:['websocket','polling'],timeout:8000,reconnection:true});onlineSocket.on('connect',()=>{setOnlineBadge('ONLINE · ROOM '+room,true);const p=players[0];onlineSocket.emit('room:join',{room,profileId:p.profileId,name:p.name,gender:p.gender,color:p.color});toast('Connected to Metroverse room '+room);});onlineSocket.on('connect_error',()=>setOnlineBadge('SERVER CONNECTION FAILED'));onlineSocket.on('disconnect',()=>setOnlineBadge('RECONNECTING / OFFLINE'));onlineSocket.on('room:roster',items=>{const keep=new Set(items.map(x=>x.profileId));for(const [id,peer] of onlinePeers){if(!keep.has(id)){scene.remove(peer.group);if(peer.vehicle)scene.remove(peer.vehicle.group);onlinePeers.delete(id);}}});onlineSocket.on('room:state',state=>{if(!state||state.profileId===players[0]?.profileId)return;let peer=onlinePeers.get(state.profileId);if(!peer){peer={group:makePerson(state.color||0xf0b34e,state.gender||'male'),vehicle:null,name:state.name||'Visitor'};onlinePeers.set(state.profileId,peer);}peer.name=state.name||peer.name;if(state.vehicleType){peer.group.visible=false;const type=state.vehicleType;if(!peer.vehicle||peer.vehicle.type!==type){if(peer.vehicle)scene.remove(peer.vehicle.group);peer.vehicle=type==='bike'?createBike(state.x,state.z):makeVehicle(type==='bus'?'bus':'car',state.x,state.z,state.color||0xf0b34e);}peer.vehicle.group.position.set(state.x,state.y||0,state.z);peer.vehicle.group.rotation.y=state.yaw||0;}else{if(peer.vehicle){scene.remove(peer.vehicle.group);peer.vehicle=null;}peer.group.visible=true;peer.group.position.set(state.x,state.y||0,state.z);peer.group.rotation.y=state.yaw||0;}});onlineSocket.on('room:chat',msg=>{if(!msg||typeof msg.text!=='string')return;phoneMessages.push({from:String(msg.name||'Metro player').slice(0,18),text:msg.text.slice(0,180)});toast('Message from '+String(msg.name||'player').slice(0,16));});onlineSocket.on('room:error',msg=>toast(String(msg||'Room error').slice(0,100)));}catch(e){setOnlineBadge('ONLINE SETUP ERROR');}}
+function sendOnlineState(dt){if(!onlineSocket||!onlineSocket.connected||!players[0])return;onlineSendClock+=dt;if(onlineSendClock<.1)return;onlineSendClock=0;const p=players[0],v=p.vehicle,at=v?v.group.position:p.group.position;onlineSocket.emit('room:state',{profileId:p.profileId,name:p.name,gender:p.gender,color:p.color,x:at.x,y:at.y,z:at.z,yaw:v?v.group.rotation.y:p.yaw,vehicleType:v?v.type:null});}
+
+// Touch holds are pointer-based so iOS Safari and Android Chrome behave the same.
+document.querySelectorAll('#mobileControls [data-key]').forEach(btn=>{const key=btn.dataset.key.toLowerCase();btn.addEventListener('pointerdown',e=>{e.preventDefault();held[key]=true;if(key==='e'&&players[0])handleInteract(players[0]);btn.setPointerCapture(e.pointerId);});const release=e=>{e.preventDefault();held[key]=false;};btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',()=>{held[key]=false;});});
+$('touchView').onclick=()=>{const p=players[0];if(p){p.third=!p.third;$('viewBtn').textContent=p.third?'VIEW: THIRD':'VIEW: FIRST';}};
+$('touchMission').onclick=()=>openServices();
+// Use single-user entry on phones, two-seat local co-op on desktops.
+const originalStartButton=$('startBtn').onclick;
+function makeLocalId(slot){const key='metroverse.profile.'+slot;let id=localStorage.getItem(key);if(!id){const randId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase():Math.random().toString(36).slice(2,10).toUpperCase();id='MV-'+randId;localStorage.setItem(key,id);}return id;}
+function bindLocalIdentity(slot,nameId,genderId,labelId){const id=makeLocalId(slot),key='metroverse.identity.'+slot;let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch{}const nameEl=$(nameId),genderEl=$(genderId);if(saved.name)nameEl.value=saved.name;if(saved.gender==='male'||saved.gender==='female')genderEl.value=saved.gender;const persist=()=>{try{localStorage.setItem(key,JSON.stringify({name:nameEl.value.trim().slice(0,14),gender:genderEl.value}))}catch{}};nameEl.addEventListener('change',persist);genderEl.addEventListener('change',persist);$(labelId).textContent='PERMANENT LOCAL ID: '+id;return id;}
+const profileId1=bindLocalIdentity('one','name1','gender1','profileId1'),profileId2=bindLocalIdentity('two','name2','gender2','profileId2');
+function loadProfileSave(id){try{return JSON.parse(localStorage.getItem('metroverse.save.'+id)||'{}')}catch{return {};}}
+let activeProfileSaveKey='';
+function persistProfile(){if(!activeProfileSaveKey)return;try{localStorage.setItem(activeProfileSaveKey,JSON.stringify({cash,ownedHome,wardrobe,inventory,updatedAt:Date.now()}));}catch(e){}}
+const updateMoneyBase=updateMoney;updateMoney=()=>{updateMoneyBase();persistProfile();};
+$('startBtn').onclick=()=>{const mobile=isPhone();if($('pass1').value!=='1234'||(!mobile&&$('pass2').value!=='1234')){$('loginError').textContent=mobile?'Password galat hai. Password 1234 enter karo.':'Dono players ke liye password 1234 enter karo.';return;}
+ if(started)return;const n1=$('name1').value.trim()||'Player One',n2=$('name2').value.trim()||'Player Two',g1=$('gender1').value,g2=$('gender2').value;activeProfileSaveKey='metroverse.save.'+profileId1;const saved=loadProfileSave(profileId1);cash=Number.isFinite(saved.cash)?saved.cash:100;ownedHome=!!saved.ownedHome;wardrobe=saved.wardrobe||'CITY STARTER';inventory=Array.isArray(saved.inventory)?saved.inventory:[];quality=mobile?1:2;renderer.setPixelRatio(Math.min(devicePixelRatio,[.8,1.1,1.5][quality]));renderer.shadowMap.enabled=quality>0;sun.castShadow=quality===2;$('graphicsBtn').textContent='GRAPHICS: '+qualityNames[quality];$('login').style.display='none';$('hud').style.display='block';const p1=makePlayer(n1,1,0x45cad5,{forward:'w',back:'s',left:'a',right:'d',enter:'e',view:'v',mission:'q'},g1);p1.profileId=profileId1;if(!mobile){const p2=makePlayer(n2,2,0xf0b34e,{forward:'arrowup',back:'arrowdown',left:'arrowleft',right:'arrowright',enter:'enter',view:'shift',mission:'/'},g2);p2.profileId=profileId2;}$('playerNames').textContent=mobile?n1.toUpperCase()+' · '+profileId1:n1.toUpperCase()+' / '+n2.toUpperCase()+' · LOCAL CO-OP';started=true;resize();updateMoney();applyWeather();connectMetroverseRoom();toast('Welcome to Metro City. Your wallet has '+moneyText()+'.');};
+// Put the player's real start near the commercial plaza with an immediate first job opportunity.
+// Keep all player collision boundaries sensible while inside a streamed interior.
+const originalUpdatePlayer=updatePlayer;
+// Clamp after the base controller updates; interior bounds are deliberately small.
+const originalAnimate=animate;
+
+
+const animateWithNet=animate;
+// The original animation loop is preserved; a second lightweight frame hook only transmits snapshots at 10 Hz.
+let netLast=performance.now();function networkFrame(now){requestAnimationFrame(networkFrame);if(!started)return;const dt=Math.min(.1,(now-netLast)/1000);netLast=now;sendOnlineState(dt);}requestAnimationFrame(networkFrame);
+
+// Prevent accidental page scrolling when playing.
+window.addEventListener('keydown',e=>{if(started&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();},{passive:false});
+})();
+</script>
+</body>
+</html>
